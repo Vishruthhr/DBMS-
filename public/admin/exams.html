@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manage Exams — Create, edit, and delete exams">
+    <title>Manage Exams — ExamPortal Admin</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Mobile menu toggle -->
+    <button class="menu-toggle" aria-label="Toggle Menu">☰</button>
+    <div class="sidebar-overlay"></div>
+
+    <div class="app-layout">
+        <!-- ===== Admin Sidebar ===== -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <div class="brand-icon">🛡️</div>
+                    <div class="brand-text">
+                        <h2>ExamPortal</h2>
+                        <span>Admin Panel</span>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Overview</div>
+                    <a href="/admin/dashboard" class="nav-item">
+                        <span class="nav-icon">📊</span> Dashboard
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Management</div>
+                    <a href="/admin/exams" class="nav-item active">
+                        <span class="nav-icon">📝</span> Manage Exams
+                    </a>
+                    <a href="/admin/results" class="nav-item">
+                        <span class="nav-icon">📋</span> Student Results
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Account</div>
+                    <a href="#" class="nav-item" onclick="adminLogout(); return false;">
+                        <span class="nav-icon">🚪</span> Logout
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar js-admin-avatar">--</div>
+                    <div class="user-details">
+                        <div class="user-name js-admin-name">Loading...</div>
+                        <div class="user-email" style="color: var(--accent-secondary); font-size: 0.72rem;">Administrator</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ===== Main Content ===== -->
+        <main class="main-content">
+            <div class="page-header flex-between">
+                <div>
+                    <h1>📝 Manage Exams</h1>
+                    <p>Create, edit, and manage your examination catalog.</p>
+                </div>
+                <button class="btn btn-primary" onclick="showExamModal()">
+                    + Create Exam
+                </button>
+            </div>
+
+            <!-- Exams List -->
+            <div class="card">
+                <div id="examsList">
+                    <div class="loading"><div class="spinner"></div><span>Loading exams...</span></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ===== Create/Edit Exam Modal ===== -->
+    <div class="modal-overlay hidden" id="examModal">
+        <div class="modal">
+            <h2 id="examModalTitle">Create New Exam</h2>
+            <form id="examForm" onsubmit="saveExam(event)">
+                <input type="hidden" id="examId">
+
+                <div class="form-group">
+                    <label for="examTitleInput">Exam Title</label>
+                    <input type="text" id="examTitleInput" class="form-input"
+                           placeholder="e.g., DBMS Fundamentals" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="examDesc">Description</label>
+                    <textarea id="examDesc" class="form-input" rows="3"
+                              placeholder="Brief description of the exam..." style="resize: vertical;"></textarea>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="examDuration">Duration (minutes)</label>
+                        <input type="number" id="examDuration" class="form-input"
+                               value="30" min="5" max="180" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="examStatus">Status</label>
+                        <select id="examStatus" class="form-input">
+                            <option value="active">Active</option>
+                            <option value="upcoming">Upcoming</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeExamModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Exam</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/utils.js"></script>
+    <script src="/js/admin.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const admin = await initAdmin();
+            if (!admin) return;
+            loadAdminExams();
+        });
+
+        // Override the examTitle ID conflict: admin.js uses 'examTitle' for the form input
+        // but we renamed it to 'examTitleInput' to avoid conflict with page elements.
+        // Patch the showExamModal function to use the correct ID.
+        const _origShowExamModal = showExamModal;
+        showExamModal = function(exam = null) {
+            const modal = document.getElementById('examModal');
+            document.getElementById('examModalTitle').textContent = exam ? 'Edit Exam' : 'Create New Exam';
+            document.getElementById('examId').value = exam ? exam.id : '';
+            document.getElementById('examTitleInput').value = exam ? exam.title : '';
+            document.getElementById('examDesc').value = exam ? exam.description : '';
+            document.getElementById('examDuration').value = exam ? exam.duration : 30;
+            document.getElementById('examStatus').value = exam ? exam.status : 'active';
+            modal.classList.remove('hidden');
+        };
+
+        // Patch saveExam to use the renamed input
+        const _origSaveExam = saveExam;
+        saveExam = async function(e) {
+            e.preventDefault();
+            const id = document.getElementById('examId').value;
+            const payload = {
+                title: document.getElementById('examTitleInput').value,
+                description: document.getElementById('examDesc').value,
+                duration: parseInt(document.getElementById('examDuration').value),
+                status: document.getElementById('examStatus').value
+            };
+
+            try {
+                if (id) {
+                    await api(`/api/admin/exams/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+                    showToast('Exam updated successfully!', 'success');
+                } else {
+                    await api('/api/admin/exams', { method: 'POST', body: JSON.stringify(payload) });
+                    showToast('Exam created successfully!', 'success');
+                }
+                closeExamModal();
+                loadAdminExams();
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        };
+    </script>
+</body>
+</html>

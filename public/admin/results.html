@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Student Results — View all exam submissions and scores">
+    <title>Student Results — ExamPortal Admin</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Mobile menu toggle -->
+    <button class="menu-toggle" aria-label="Toggle Menu">☰</button>
+    <div class="sidebar-overlay"></div>
+
+    <div class="app-layout">
+        <!-- ===== Admin Sidebar ===== -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <div class="brand-icon">🛡️</div>
+                    <div class="brand-text">
+                        <h2>ExamPortal</h2>
+                        <span>Admin Panel</span>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Overview</div>
+                    <a href="/admin/dashboard" class="nav-item">
+                        <span class="nav-icon">📊</span> Dashboard
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Management</div>
+                    <a href="/admin/exams" class="nav-item">
+                        <span class="nav-icon">📝</span> Manage Exams
+                    </a>
+                    <a href="/admin/results" class="nav-item active">
+                        <span class="nav-icon">📋</span> Student Results
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Account</div>
+                    <a href="#" class="nav-item" onclick="adminLogout(); return false;">
+                        <span class="nav-icon">🚪</span> Logout
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar js-admin-avatar">--</div>
+                    <div class="user-details">
+                        <div class="user-name js-admin-name">Loading...</div>
+                        <div class="user-email" style="color: var(--accent-secondary); font-size: 0.72rem;">Administrator</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ===== Main Content ===== -->
+        <main class="main-content">
+            <div class="page-header">
+                <h1>📋 Student Results</h1>
+                <p>View all exam submissions, scores, and student performance.</p>
+            </div>
+
+            <!-- Search -->
+            <div class="card">
+                <div class="search-bar">
+                    <div class="search-input-wrapper">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="searchAdminResults" class="form-input"
+                               placeholder="Search by student name, email, or exam..."
+                               oninput="debounce(searchAdminResults, 300)()">
+                    </div>
+                    <button class="btn btn-secondary" onclick="searchAdminResults()">Search</button>
+                </div>
+
+                <div id="adminResultsList">
+                    <div class="loading"><div class="spinner"></div><span>Loading results...</span></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/utils.js"></script>
+    <script src="/js/admin.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const admin = await initAdmin();
+            if (!admin) return;
+            loadAdminResults();
+        });
+    </script>
+</body>
+</html>

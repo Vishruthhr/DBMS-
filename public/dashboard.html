@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Student Dashboard — View your exams, results, and performance analytics">
+    <title>Dashboard — ExamPortal</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <!-- Mobile menu toggle -->
+    <button class="menu-toggle" aria-label="Toggle Menu">☰</button>
+    <div class="sidebar-overlay"></div>
+
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <div class="brand-icon">🎓</div>
+                    <div class="brand-text">
+                        <h2>ExamPortal</h2>
+                        <span>Student Panel</span>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main Menu</div>
+                    <a href="/dashboard" class="nav-item active">
+                        <span class="nav-icon">📊</span> Dashboard
+                    </a>
+                    <a href="/result" class="nav-item">
+                        <span class="nav-icon">📋</span> My Results
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Account</div>
+                    <a href="#" class="nav-item" onclick="logout(); return false;">
+                        <span class="nav-icon">🚪</span> Logout
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar js-user-avatar">--</div>
+                    <div class="user-details">
+                        <div class="user-name js-user-name">Loading...</div>
+                        <div class="user-email js-user-email">...</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header">
+                <h1>Welcome back, <span class="js-user-name">Student</span>! 👋</h1>
+                <p>Here's an overview of your exam activity and performance.</p>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="loading"><div class="spinner"></div><span>Loading stats...</span></div>
+            </div>
+
+            <!-- Available Exams -->
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h2 class="card-title">📝 Available Exams</h2>
+                </div>
+                <div class="exam-grid stagger" id="examGrid">
+                    <div class="loading"><div class="spinner"></div><span>Loading exams...</span></div>
+                </div>
+            </div>
+
+            <!-- Two Column: Recent Results + Performance -->
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">📋 Recent Results</h2>
+                        <a href="/result" class="btn btn-sm btn-secondary">View All</a>
+                    </div>
+                    <div id="recentResults">
+                        <div class="loading"><div class="spinner"></div></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">📈 Performance</h2>
+                    </div>
+                    <div id="performanceChart">
+                        <div class="loading"><div class="spinner"></div></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/utils.js"></script>
+    <script src="/js/dashboard.js"></script>
+</body>
+</html>

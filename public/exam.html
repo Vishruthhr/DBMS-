@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Take your exam — Online Examination Management System">
+    <title>Exam — ExamPortal</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        /* Exam-specific: prevent body scroll bounce */
+        html, body { overflow: hidden; height: 100%; }
+        .exam-body { overflow-y: auto; height: calc(100vh - var(--header-height)); }
+
+        /* Progress bar below header */
+        .exam-progress {
+            position: fixed;
+            top: var(--header-height);
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--bg-tertiary);
+            z-index: 99;
+        }
+        .exam-progress-bar {
+            height: 100%;
+            background: var(--accent-gradient);
+            transition: width 0.4s ease;
+            width: 0%;
+        }
+
+        /* Mobile question nav toggle */
+        .qnav-toggle {
+            display: none;
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 200;
+            width: 52px;
+            height: 52px;
+            background: var(--accent-gradient);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.3rem;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            align-items: center;
+            justify-content: center;
+        }
+        @media (max-width: 768px) {
+            .qnav-toggle { display: flex; }
+        }
+    </style>
+</head>
+<body>
+    <!-- ===== Exam Header (fixed top bar) ===== -->
+    <header class="exam-header">
+        <div class="flex gap-2" style="align-items: center;">
+            <button class="btn btn-sm btn-secondary" onclick="confirmExit()" style="padding: 6px 12px;">← Back</button>
+            <h1 class="exam-title" id="examTitle">Loading Exam...</h1>
+        </div>
+        <div class="timer" id="timerContainer">
+            <span>⏱</span>
+            <span id="timer">--:--</span>
+        </div>
+    </header>
+
+    <!-- Progress bar -->
+    <div class="exam-progress">
+        <div class="exam-progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- ===== Exam Body ===== -->
+    <div class="exam-body">
+        <!-- Question Navigation Sidebar -->
+        <aside class="question-nav" id="questionNav">
+            <h3>Questions</h3>
+            <div class="question-grid" id="questionGrid">
+                <!-- Populated by exam.js -->
+                <div class="loading"><div class="spinner"></div></div>
+            </div>
+
+            <!-- Legend -->
+            <div class="question-legend">
+                <div class="legend-item">
+                    <span class="legend-dot current"></span> Current
+                </div>
+                <div class="legend-item">
+                    <span class="legend-dot answered"></span> Answered
+                </div>
+                <div class="legend-item">
+                    <span class="legend-dot unanswered"></span> Unanswered
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-color);">
+                <div class="flex-between" style="font-size: 0.85rem; color: var(--text-secondary);">
+                    <span>Answered</span>
+                    <span><strong id="answeredCount">0</strong> / <span id="totalCount">0</span></span>
+                </div>
+            </div>
+
+            <!-- Submit from sidebar -->
+            <button class="btn btn-primary btn-block mt-3" onclick="confirmSubmit()" style="margin-top: 24px;">
+                Submit Exam ✓
+            </button>
+        </aside>
+
+        <!-- Question Display Area -->
+        <div class="question-area" id="questionContent">
+            <div class="loading">
+                <div class="spinner"></div>
+                <span>Loading questions...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile: toggle question nav -->
+    <button class="qnav-toggle" onclick="toggleQuestionNav()" aria-label="Toggle Questions">
+        📋
+    </button>
+
+    <!-- ===== Submit Confirmation Modal ===== -->
+    <div class="modal-overlay hidden" id="submitModal">
+        <div class="modal">
+            <h2>📝 Submit Exam</h2>
+            <div id="submitMessage">
+                <!-- Populated by exam.js -->
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-success" id="submitBtn" onclick="submitExam()">Submit Exam</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/utils.js"></script>
+    <script src="/js/exam.js"></script>
+    <script>
+        // Confirm exit during exam
+        function confirmExit() {
+            if (confirm('Are you sure you want to leave? Your progress may be lost.')) {
+                window.location.href = '/dashboard';
+            }
+        }
+
+        // Mobile question nav toggle
+        function toggleQuestionNav() {
+            document.getElementById('questionNav').classList.toggle('open');
+        }
+
+        // Update progress bar when answers change
+        const origUpdateNav = updateQuestionNav;
+        updateQuestionNav = function() {
+            origUpdateNav();
+            const total = questions.length;
+            const answered = Object.keys(answers).length;
+            const pct = total > 0 ? (answered / total) * 100 : 0;
+            const bar = document.getElementById('progressBar');
+            if (bar) bar.style.width = pct + '%';
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manage Questions — Add and manage exam questions">
+    <title>Manage Questions — ExamPortal Admin</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        /* Additional option row styling for the add-question form */
+        .option-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .option-row .form-input {
+            flex: 1;
+        }
+        .option-row label {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+            font-size: 0.8rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+        .option-row label input[type="radio"] {
+            accent-color: var(--success);
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile menu toggle -->
+    <button class="menu-toggle" aria-label="Toggle Menu">☰</button>
+    <div class="sidebar-overlay"></div>
+
+    <div class="app-layout">
+        <!-- ===== Admin Sidebar ===== -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <div class="brand-icon">🛡️</div>
+                    <div class="brand-text">
+                        <h2>ExamPortal</h2>
+                        <span>Admin Panel</span>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Overview</div>
+                    <a href="/admin/dashboard" class="nav-item">
+                        <span class="nav-icon">📊</span> Dashboard
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Management</div>
+                    <a href="/admin/exams" class="nav-item active">
+                        <span class="nav-icon">📝</span> Manage Exams
+                    </a>
+                    <a href="/admin/results" class="nav-item">
+                        <span class="nav-icon">📋</span> Student Results
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Account</div>
+                    <a href="#" class="nav-item" onclick="adminLogout(); return false;">
+                        <span class="nav-icon">🚪</span> Logout
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar js-admin-avatar">--</div>
+                    <div class="user-details">
+                        <div class="user-name js-admin-name">Loading...</div>
+                        <div class="user-email" style="color: var(--accent-secondary); font-size: 0.72rem;">Administrator</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ===== Main Content ===== -->
+        <main class="main-content">
+            <div class="page-header flex-between">
+                <div>
+                    <div class="flex gap-2" style="align-items: center; margin-bottom: 4px;">
+                        <a href="/admin/exams" class="btn btn-sm btn-secondary">← Back to Exams</a>
+                    </div>
+                    <h1 id="pageTitle">❓ Manage Questions</h1>
+                    <p id="pageSubtitle">Add, view, and delete questions for this exam.</p>
+                </div>
+                <button class="btn btn-primary" id="addQuestionBtn" onclick="showQuestionModal(currentExamId)">
+                    + Add Question
+                </button>
+            </div>
+
+            <!-- Questions List -->
+            <div id="questionsList">
+                <div class="loading"><div class="spinner"></div><span>Loading questions...</span></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- ===== Add Question Modal ===== -->
+    <div class="modal-overlay hidden" id="questionModal">
+        <div class="modal" style="max-width: 640px;">
+            <h2>Add New Question</h2>
+            <form id="questionForm" onsubmit="saveQuestion(event)">
+                <input type="hidden" id="questionExamId">
+
+                <div class="form-group">
+                    <label for="questionText">Question Text</label>
+                    <textarea id="questionText" class="form-input" rows="3"
+                              placeholder="Enter your question..." required style="resize: vertical;"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="questionMarks">Marks</label>
+                    <input type="number" id="questionMarks" class="form-input"
+                           value="1" min="1" max="10" style="max-width: 120px;">
+                </div>
+
+                <div class="form-group">
+                    <label>Options <span class="text-muted" style="font-weight: 400;">(select the correct answer)</span></label>
+                    <div id="optionsContainer">
+                        <!-- Populated by showQuestionModal -->
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeQuestionModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Question</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/utils.js"></script>
+    <script src="/js/admin.js"></script>
+    <script>
+        let currentExamId = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const admin = await initAdmin();
+            if (!admin) return;
+
+            // Get exam ID from URL
+            const params = new URLSearchParams(window.location.search);
+            currentExamId = params.get('exam_id');
+
+            if (!currentExamId) {
+                showToast('No exam ID provided', 'error');
+                setTimeout(() => window.location.href = '/admin/exams', 1000);
+                return;
+            }
+
+            // Load exam info for the header
+            try {
+                const data = await api(`/api/admin/exams`);
+                const exam = data.exams.find(e => e.exam_id == currentExamId);
+                if (exam) {
+                    document.getElementById('pageTitle').textContent = `❓ ${exam.title}`;
+                    document.getElementById('pageSubtitle').textContent = 
+                        `${exam.question_count} question${exam.question_count !== 1 ? 's' : ''} • ${exam.duration} min • ${exam.status}`;
+                }
+            } catch (e) {}
+
+            loadExamQuestions(currentExamId);
+        });
+    </script>
+</body>
+</html>

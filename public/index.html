@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Online Examination Management System — Login to access your exams and results">
+    <title>ExamPortal — Online Examination System</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        /* Login-specific animated background */
+        .login-bg-orbs {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            z-index: 0;
+        }
+        .login-bg-orbs .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+            animation: float 20s ease-in-out infinite;
+        }
+        .orb-1 {
+            width: 400px; height: 400px;
+            background: #6366f1;
+            top: -10%; left: -5%;
+            animation-delay: 0s;
+        }
+        .orb-2 {
+            width: 300px; height: 300px;
+            background: #a855f7;
+            bottom: -10%; right: -5%;
+            animation-delay: -7s;
+        }
+        .orb-3 {
+            width: 250px; height: 250px;
+            background: #3b82f6;
+            top: 50%; left: 50%;
+            animation-delay: -14s;
+        }
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(30px, -40px) scale(1.1); }
+            50% { transform: translate(-20px, 20px) scale(0.95); }
+            75% { transform: translate(40px, 30px) scale(1.05); }
+        }
+        .demo-creds {
+            margin-top: 20px;
+            padding: 16px;
+            background: rgba(99, 102, 241, 0.08);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: var(--radius-sm);
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+        .demo-creds strong { color: var(--text-accent); }
+    </style>
+</head>
+<body>
+    <!-- Animated background orbs -->
+    <div class="login-bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <div class="login-page">
+        <div class="login-container">
+            <div class="login-card">
+                <!-- Logo -->
+                <div class="login-logo">
+                    <div class="logo-icon">🎓</div>
+                    <h1>ExamPortal</h1>
+                    <p>Online Examination Management System</p>
+                </div>
+
+                <!-- Login Tabs -->
+                <div class="login-tabs">
+                    <button class="login-tab active" data-tab="student">Student</button>
+                    <button class="login-tab" data-tab="admin">Admin</button>
+                </div>
+
+                <!-- Student Login Form -->
+                <div id="studentLogin">
+                    <form id="studentLoginForm">
+                        <div class="form-group">
+                            <label for="studentEmail">Email Address</label>
+                            <input type="email" id="studentEmail" class="form-input" 
+                                   placeholder="Enter your email" required autocomplete="email">
+                        </div>
+                        <div class="form-group">
+                            <label for="studentPassword">Password</label>
+                            <input type="password" id="studentPassword" class="form-input" 
+                                   placeholder="Enter your password" required autocomplete="current-password">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">
+                            Sign In →
+                        </button>
+                    </form>
+                    <div class="demo-creds">
+                        <strong>Demo Credentials:</strong><br>
+                        Email: aarav@example.com<br>
+                        Password: student123
+                    </div>
+                </div>
+
+                <!-- Admin Login Form -->
+                <div id="adminLogin" class="hidden">
+                    <form id="adminLoginForm">
+                        <div class="form-group">
+                            <label for="adminUsername">Username</label>
+                            <input type="text" id="adminUsername" class="form-input" 
+                                   placeholder="Enter admin username" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="adminPassword">Password</label>
+                            <input type="password" id="adminPassword" class="form-input" 
+                                   placeholder="Enter admin password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">
+                            Admin Sign In →
+                        </button>
+                    </form>
+                    <div class="demo-creds">
+                        <strong>Demo Credentials:</strong><br>
+                        Username: admin<br>
+                        Password: admin123
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/utils.js"></script>
+    <script src="/js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Admin Login — Online Examination Management System">
+    <title>Admin Login — ExamPortal</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        /* Reuse the same animated orbs from student login */
+        .login-bg-orbs {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            z-index: 0;
+        }
+        .login-bg-orbs .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+            animation: float 20s ease-in-out infinite;
+        }
+        .orb-1 {
+            width: 400px; height: 400px;
+            background: #a855f7;
+            top: -10%; left: -5%;
+            animation-delay: 0s;
+        }
+        .orb-2 {
+            width: 300px; height: 300px;
+            background: #6366f1;
+            bottom: -10%; right: -5%;
+            animation-delay: -7s;
+        }
+        .orb-3 {
+            width: 250px; height: 250px;
+            background: #ec4899;
+            top: 50%; left: 50%;
+            animation-delay: -14s;
+        }
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(30px, -40px) scale(1.1); }
+            50% { transform: translate(-20px, 20px) scale(0.95); }
+            75% { transform: translate(40px, 30px) scale(1.05); }
+        }
+        .demo-creds {
+            margin-top: 20px;
+            padding: 16px;
+            background: rgba(168, 85, 247, 0.08);
+            border: 1px solid rgba(168, 85, 247, 0.2);
+            border-radius: var(--radius-sm);
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+        .demo-creds strong { color: var(--text-accent); }
+        .admin-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            background: rgba(168, 85, 247, 0.15);
+            color: #c084fc;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated background -->
+    <div class="login-bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <div class="login-page">
+        <div class="login-container">
+            <div class="login-card">
+                <!-- Logo -->
+                <div class="login-logo">
+                    <div class="logo-icon">🛡️</div>
+                    <h1>ExamPortal</h1>
+                    <p>Administration Panel</p>
+                    <div class="admin-badge">🔒 Authorized Access Only</div>
+                </div>
+
+                <!-- Admin Login Form -->
+                <form id="adminLoginForm">
+                    <div class="form-group">
+                        <label for="adminUsername">Username</label>
+                        <input type="text" id="adminUsername" class="form-input"
+                               placeholder="Enter admin username" required autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label for="adminPassword">Password</label>
+                        <input type="password" id="adminPassword" class="form-input"
+                               placeholder="Enter admin password" required autocomplete="current-password">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">
+                        Admin Sign In →
+                    </button>
+                </form>
+
+                <div class="demo-creds">
+                    <strong>Demo Credentials:</strong><br>
+                    Username: admin<br>
+                    Password: admin123
+                </div>
+
+                <!-- Student login link -->
+                <div style="text-align: center; margin-top: 20px;">
+                    <a href="/" style="font-size: 0.85rem; color: var(--text-muted);">← Student Login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/utils.js"></script>
+    <script>
+        // Check if already logged in as admin
+        (async () => {
+            try {
+                const data = await api('/api/auth/me');
+                if (data.role === 'admin') {
+                    window.location.href = '/admin/dashboard';
+                }
+            } catch (e) {}
+        })();
+
+        // Admin login form handler
+        document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            btn.textContent = 'Signing in...';
+
+            try {
+                const username = document.getElementById('adminUsername').value.trim();
+                const password = document.getElementById('adminPassword').value;
+
+                await api('/api/auth/admin/login', {
+                    method: 'POST',
+                    body: JSON.stringify({ username, password })
+                });
+
+                showToast('Admin login successful!', 'success');
+                setTimeout(() => window.location.href = '/admin/dashboard', 800);
+            } catch (err) {
+                showToast(err.message, 'error');
+                btn.disabled = false;
+                btn.textContent = 'Admin Sign In →';
+            }
+        });
+    </script>
+</body>
+</html>
