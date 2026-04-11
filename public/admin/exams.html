@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Manage Exams — Create, edit, and delete exams">
     <title>Manage Exams — ExamPortal Admin</title>
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
     <!-- Mobile menu toggle -->
@@ -28,17 +28,17 @@
             <nav class="sidebar-nav">
                 <div class="nav-section">
                     <div class="nav-section-title">Overview</div>
-                    <a href="/admin/dashboard" class="nav-item">
+                    <a href="dashboard.html" class="nav-item">
                         <span class="nav-icon">📊</span> Dashboard
                     </a>
                 </div>
 
                 <div class="nav-section">
                     <div class="nav-section-title">Management</div>
-                    <a href="/admin/exams" class="nav-item active">
+                    <a href="exams.html" class="nav-item active">
                         <span class="nav-icon">📝</span> Manage Exams
                     </a>
-                    <a href="/admin/results" class="nav-item">
+                    <a href="results.html" class="nav-item">
                         <span class="nav-icon">📋</span> Student Results
                     </a>
                 </div>
@@ -91,15 +91,15 @@
                 <input type="hidden" id="examId">
 
                 <div class="form-group">
-                    <label for="examTitleInput">Exam Title</label>
-                    <input type="text" id="examTitleInput" class="form-input"
+                    <label for="examTitle">Exam Title</label>
+                    <input type="text" id="examTitle" class="form-input"
                            placeholder="e.g., DBMS Fundamentals" required>
                 </div>
 
                 <div class="form-group">
                     <label for="examDesc">Description</label>
                     <textarea id="examDesc" class="form-input" rows="3"
-                              placeholder="Brief description of the exam..." style="resize: vertical;"></textarea>
+                               placeholder="Brief description of the exam..." style="resize: vertical;"></textarea>
                 </div>
 
                 <div class="grid-2">
@@ -126,56 +126,16 @@
         </div>
     </div>
 
-    <script src="/js/utils.js"></script>
-    <script src="/js/admin.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/admin.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', async () => {
             const admin = await initAdmin();
             if (!admin) return;
             loadAdminExams();
         });
-
-        // Override the examTitle ID conflict: admin.js uses 'examTitle' for the form input
-        // but we renamed it to 'examTitleInput' to avoid conflict with page elements.
-        // Patch the showExamModal function to use the correct ID.
-        const _origShowExamModal = showExamModal;
-        showExamModal = function(exam = null) {
-            const modal = document.getElementById('examModal');
-            document.getElementById('examModalTitle').textContent = exam ? 'Edit Exam' : 'Create New Exam';
-            document.getElementById('examId').value = exam ? exam.id : '';
-            document.getElementById('examTitleInput').value = exam ? exam.title : '';
-            document.getElementById('examDesc').value = exam ? exam.description : '';
-            document.getElementById('examDuration').value = exam ? exam.duration : 30;
-            document.getElementById('examStatus').value = exam ? exam.status : 'active';
-            modal.classList.remove('hidden');
-        };
-
-        // Patch saveExam to use the renamed input
-        const _origSaveExam = saveExam;
-        saveExam = async function(e) {
-            e.preventDefault();
-            const id = document.getElementById('examId').value;
-            const payload = {
-                title: document.getElementById('examTitleInput').value,
-                description: document.getElementById('examDesc').value,
-                duration: parseInt(document.getElementById('examDuration').value),
-                status: document.getElementById('examStatus').value
-            };
-
-            try {
-                if (id) {
-                    await api(`/api/admin/exams/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
-                    showToast('Exam updated successfully!', 'success');
-                } else {
-                    await api('/api/admin/exams', { method: 'POST', body: JSON.stringify(payload) });
-                    showToast('Exam created successfully!', 'success');
-                }
-                closeExamModal();
-                loadAdminExams();
-            } catch (err) {
-                showToast(err.message, 'error');
-            }
-        };
     </script>
 </body>
 </html>

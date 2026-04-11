@@ -5,28 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Manage Questions — Add and manage exam questions">
     <title>Manage Questions — ExamPortal Admin</title>
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="../css/style.css">
     <style>
-        /* Additional option row styling for the add-question form */
         .option-row {
             display: flex;
             align-items: center;
             gap: 8px;
+            margin-bottom: 8px;
         }
         .option-row .form-input {
             flex: 1;
-        }
-        .option-row label {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            white-space: nowrap;
-            font-size: 0.8rem;
-            cursor: pointer;
-            color: var(--text-secondary);
-        }
-        .option-row label input[type="radio"] {
-            accent-color: var(--success);
         }
     </style>
 </head>
@@ -51,17 +39,17 @@
             <nav class="sidebar-nav">
                 <div class="nav-section">
                     <div class="nav-section-title">Overview</div>
-                    <a href="/admin/dashboard" class="nav-item">
+                    <a href="dashboard.html" class="nav-item">
                         <span class="nav-icon">📊</span> Dashboard
                     </a>
                 </div>
 
                 <div class="nav-section">
                     <div class="nav-section-title">Management</div>
-                    <a href="/admin/exams" class="nav-item active">
+                    <a href="exams.html" class="nav-item active">
                         <span class="nav-icon">📝</span> Manage Exams
                     </a>
-                    <a href="/admin/results" class="nav-item">
+                    <a href="results.html" class="nav-item">
                         <span class="nav-icon">📋</span> Student Results
                     </a>
                 </div>
@@ -90,7 +78,7 @@
             <div class="page-header flex-between">
                 <div>
                     <div class="flex gap-2" style="align-items: center; margin-bottom: 4px;">
-                        <a href="/admin/exams" class="btn btn-sm btn-secondary">← Back to Exams</a>
+                        <a href="exams.html" class="btn btn-sm btn-secondary">← Back to Exams</a>
                     </div>
                     <h1 id="pageTitle">❓ Manage Questions</h1>
                     <p id="pageSubtitle">Add, view, and delete questions for this exam.</p>
@@ -117,7 +105,7 @@
                 <div class="form-group">
                     <label for="questionText">Question Text</label>
                     <textarea id="questionText" class="form-input" rows="3"
-                              placeholder="Enter your question..." required style="resize: vertical;"></textarea>
+                               placeholder="Enter your question..." required style="resize: vertical;"></textarea>
                 </div>
 
                 <div class="form-group">
@@ -141,8 +129,10 @@
         </div>
     </div>
 
-    <script src="/js/utils.js"></script>
-    <script src="/js/admin.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/admin.js"></script>
     <script>
         let currentExamId = null;
 
@@ -150,24 +140,20 @@
             const admin = await initAdmin();
             if (!admin) return;
 
-            // Get exam ID from URL
             const params = new URLSearchParams(window.location.search);
             currentExamId = params.get('exam_id');
 
             if (!currentExamId) {
                 showToast('No exam ID provided', 'error');
-                setTimeout(() => window.location.href = '/admin/exams', 1000);
+                setTimeout(() => window.location.href = 'exams.html', 1000);
                 return;
             }
 
-            // Load exam info for the header
+            // Load exam info header
             try {
-                const data = await api(`/api/admin/exams`);
-                const exam = data.exams.find(e => e.exam_id == currentExamId);
+                const { data: exam } = await supabaseClient.from('exam').select('*').eq('exam_id', currentExamId).single();
                 if (exam) {
                     document.getElementById('pageTitle').textContent = `❓ ${exam.title}`;
-                    document.getElementById('pageSubtitle').textContent = 
-                        `${exam.question_count} question${exam.question_count !== 1 ? 's' : ''} • ${exam.duration} min • ${exam.status}`;
                 }
             } catch (e) {}
 

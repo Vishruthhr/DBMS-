@@ -1,19 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Online Examination Management System — Login to access your exams and results">
+    <meta name="description" content="ExamPortal — Online Examination Management System. Login or Sign Up to access exams.">
     <title>ExamPortal — Online Examination System</title>
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="./css/style.css">
     <style>
-        /* Login-specific animated background */
+        /* Login/Signup animated background */
         .login-bg-orbs {
             position: fixed;
             inset: 0;
             overflow: hidden;
             z-index: 0;
         }
+
         .login-bg-orbs .orb {
             position: absolute;
             border-radius: 50%;
@@ -21,30 +23,41 @@
             opacity: 0.3;
             animation: float 20s ease-in-out infinite;
         }
+
         .orb-1 {
-            width: 400px; height: 400px;
+            width: 400px;
+            height: 400px;
             background: #6366f1;
-            top: -10%; left: -5%;
+            top: -10%;
+            left: -5%;
             animation-delay: 0s;
         }
+
         .orb-2 {
-            width: 300px; height: 300px;
+            width: 300px;
+            height: 300px;
             background: #a855f7;
-            bottom: -10%; right: -5%;
+            bottom: -10%;
+            right: -5%;
             animation-delay: -7s;
         }
+
         .orb-3 {
-            width: 250px; height: 250px;
+            width: 250px;
+            height: 250px;
             background: #3b82f6;
-            top: 50%; left: 50%;
+            top: 50%;
+            left: 50%;
             animation-delay: -14s;
         }
+
         @keyframes float {
             0%, 100% { transform: translate(0, 0) scale(1); }
             25% { transform: translate(30px, -40px) scale(1.1); }
             50% { transform: translate(-20px, 20px) scale(0.95); }
             75% { transform: translate(40px, 30px) scale(1.05); }
         }
+
         .demo-creds {
             margin-top: 20px;
             padding: 16px;
@@ -54,9 +67,77 @@
             font-size: 0.78rem;
             color: var(--text-secondary);
         }
-        .demo-creds strong { color: var(--text-accent); }
+
+        .demo-creds strong {
+            color: var(--text-accent);
+        }
+
+        /* Auth toggle link */
+        .auth-toggle {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        .auth-toggle a {
+            color: var(--accent-primary);
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .auth-toggle a:hover {
+            color: var(--accent-secondary);
+            text-decoration: underline;
+        }
+
+        /* Form title */
+        .form-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        /* Error/success messages inline */
+        .form-message {
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.82rem;
+            margin-bottom: 16px;
+            display: none;
+        }
+        .form-message.error {
+            background: var(--danger-bg);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            display: block;
+        }
+        .form-message.success {
+            background: var(--success-bg);
+            color: var(--success);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            display: block;
+        }
+
+        /* Password strength */
+        .password-strength {
+            height: 4px;
+            border-radius: 2px;
+            background: var(--bg-input);
+            margin-top: 6px;
+            overflow: hidden;
+        }
+        .password-strength-bar {
+            height: 100%;
+            width: 0%;
+            border-radius: 2px;
+            transition: width 0.3s, background 0.3s;
+        }
     </style>
 </head>
+
 <body>
     <!-- Animated background orbs -->
     <div class="login-bg-orbs">
@@ -76,49 +157,93 @@
                 </div>
 
                 <!-- Login Tabs -->
-                <div class="login-tabs">
+                <div class="login-tabs" id="loginTabs">
                     <button class="login-tab active" data-tab="student">Student</button>
                     <button class="login-tab" data-tab="admin">Admin</button>
                 </div>
 
-                <!-- Student Login Form -->
+                <!-- ============ STUDENT LOGIN FORM ============ -->
                 <div id="studentLogin">
+                    <div class="form-title">Student Sign In</div>
+                    <div class="form-message" id="studentLoginMsg"></div>
                     <form id="studentLoginForm">
                         <div class="form-group">
                             <label for="studentEmail">Email Address</label>
-                            <input type="email" id="studentEmail" class="form-input" 
-                                   placeholder="Enter your email" required autocomplete="email">
+                            <input type="email" id="studentEmail" class="form-input" placeholder="Enter your email"
+                                required autocomplete="email">
                         </div>
                         <div class="form-group">
                             <label for="studentPassword">Password</label>
-                            <input type="password" id="studentPassword" class="form-input" 
-                                   placeholder="Enter your password" required autocomplete="current-password">
+                            <input type="password" id="studentPassword" class="form-input"
+                                placeholder="Enter your password" required autocomplete="current-password">
                         </div>
-                        <button type="submit" class="btn btn-primary btn-block">
+                        <button type="submit" id="studentLoginBtn" class="btn btn-primary btn-block">
                             Sign In →
                         </button>
                     </form>
+                    <div class="auth-toggle">
+                        Don't have an account? <a id="showSignupLink">Sign Up</a>
+                    </div>
                     <div class="demo-creds">
                         <strong>Demo Credentials:</strong><br>
-                        Email: aarav@example.com<br>
-                        Password: student123
+                        Email: student1@test.com<br>
+                        Password: 123456
                     </div>
                 </div>
 
-                <!-- Admin Login Form -->
+                <!-- ============ STUDENT SIGNUP FORM ============ -->
+                <div id="studentSignup" class="hidden">
+                    <div class="form-title">Create Student Account</div>
+                    <div class="form-message" id="studentSignupMsg"></div>
+                    <form id="studentSignupForm">
+                        <div class="form-group">
+                            <label for="signupName">Full Name</label>
+                            <input type="text" id="signupName" class="form-input" placeholder="Enter your full name"
+                                required autocomplete="name">
+                        </div>
+                        <div class="form-group">
+                            <label for="signupEmail">Email Address</label>
+                            <input type="email" id="signupEmail" class="form-input" placeholder="Enter your email"
+                                required autocomplete="email">
+                        </div>
+                        <div class="form-group">
+                            <label for="signupPassword">Password</label>
+                            <input type="password" id="signupPassword" class="form-input"
+                                placeholder="Create a password (min 4 chars)" required minlength="4" autocomplete="new-password">
+                            <div class="password-strength">
+                                <div class="password-strength-bar" id="passwordStrengthBar"></div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="signupConfirmPassword">Confirm Password</label>
+                            <input type="password" id="signupConfirmPassword" class="form-input"
+                                placeholder="Confirm your password" required autocomplete="new-password">
+                        </div>
+                        <button type="submit" id="studentSignupBtn" class="btn btn-primary btn-block">
+                            Create Account ✨
+                        </button>
+                    </form>
+                    <div class="auth-toggle">
+                        Already have an account? <a id="showLoginLink">Sign In</a>
+                    </div>
+                </div>
+
+                <!-- ============ ADMIN LOGIN FORM ============ -->
                 <div id="adminLogin" class="hidden">
+                    <div class="form-title">Admin Sign In</div>
+                    <div class="form-message" id="adminLoginMsg"></div>
                     <form id="adminLoginForm">
                         <div class="form-group">
                             <label for="adminUsername">Username</label>
-                            <input type="text" id="adminUsername" class="form-input" 
-                                   placeholder="Enter admin username" required>
+                            <input type="text" id="adminUsername" class="form-input" placeholder="Enter admin username"
+                                required>
                         </div>
                         <div class="form-group">
                             <label for="adminPassword">Password</label>
-                            <input type="password" id="adminPassword" class="form-input" 
-                                   placeholder="Enter admin password" required>
+                            <input type="password" id="adminPassword" class="form-input"
+                                placeholder="Enter admin password" required>
                         </div>
-                        <button type="submit" class="btn btn-primary btn-block">
+                        <button type="submit" id="adminLoginBtn" class="btn btn-primary btn-block">
                             Admin Sign In →
                         </button>
                     </form>
@@ -132,7 +257,10 @@
         </div>
     </div>
 
-    <script src="/js/utils.js"></script>
-    <script src="/js/auth.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./js/supabase.js"></script>
+    <script src="./js/utils.js"></script>
+    <script src="./js/auth.js"></script>
 </body>
+
 </html>

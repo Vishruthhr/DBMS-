@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Student Results — View all exam submissions and scores">
     <title>Student Results — ExamPortal Admin</title>
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
     <!-- Mobile menu toggle -->
@@ -28,17 +28,17 @@
             <nav class="sidebar-nav">
                 <div class="nav-section">
                     <div class="nav-section-title">Overview</div>
-                    <a href="/admin/dashboard" class="nav-item">
+                    <a href="dashboard.html" class="nav-item">
                         <span class="nav-icon">📊</span> Dashboard
                     </a>
                 </div>
 
                 <div class="nav-section">
                     <div class="nav-section-title">Management</div>
-                    <a href="/admin/exams" class="nav-item">
+                    <a href="exams.html" class="nav-item">
                         <span class="nav-icon">📝</span> Manage Exams
                     </a>
-                    <a href="/admin/results" class="nav-item active">
+                    <a href="results.html" class="nav-item active">
                         <span class="nav-icon">📋</span> Student Results
                     </a>
                 </div>
@@ -75,7 +75,7 @@
                     <div class="search-input-wrapper">
                         <span class="search-icon">🔍</span>
                         <input type="text" id="searchAdminResults" class="form-input"
-                               placeholder="Search by student name, email, or exam..."
+                               placeholder="Search by student name or exam..."
                                oninput="debounce(searchAdminResults, 300)()">
                     </div>
                     <button class="btn btn-secondary" onclick="searchAdminResults()">Search</button>
@@ -88,8 +88,10 @@
         </main>
     </div>
 
-    <script src="/js/utils.js"></script>
-    <script src="/js/admin.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/supabase.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../js/admin.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', async () => {
             const admin = await initAdmin();

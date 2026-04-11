@@ -1,10 +1,11 @@
 // ============================================================
-// Student Dashboard Logic
+// Student Dashboard Logic — Supabase Direct
 // ============================================================
+
 let currentStudent = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
-    currentStudent = await checkAuth('student');
+    currentStudent = checkAuth('student');
     if (!currentStudent) return;
 
     initSidebar();
@@ -13,11 +14,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 function setupUserInfo() {
-    // Set user info in sidebar
-    const nameEls = document.querySelectorAll('.js-user-name');
-    const emailEls = document.querySelectorAll('.js-user-email');
+    const nameEls   = document.querySelectorAll('.js-user-name');
+    const emailEls  = document.querySelectorAll('.js-user-email');
     const avatarEls = document.querySelectorAll('.js-user-avatar');
-    const idEls = document.querySelectorAll('.js-user-id');
+    const idEls     = document.querySelectorAll('.js-user-id');
 
     nameEls.forEach(el => el.textContent = currentStudent.name);
     emailEls.forEach(el => el.textContent = currentStudent.email);
@@ -27,27 +27,61 @@ function setupUserInfo() {
 
 async function loadDashboard() {
     try {
-        // Load exams and results in parallel
-        const [examsData, resultsData, analyticsData] = await Promise.all([
-            api('/api/exams'),
-            api('/api/results'),
-            api('/api/results/analytics')
-        ]);
+        // Fetch exams from Supabase
+        const { data: exams, error: examError } = await supabaseClient
+            .from('exam')
+            .select('*');
 
-        renderStats(examsData.exams, resultsData.results, analyticsData);
-        renderExams(examsData.exams);
-        renderRecentResults(resultsData.results);
-        renderPerformanceChart(analyticsData.examScores);
+        if (examError) throw examError;
+
+        // Fetch results for the current student
+        const { data: results, error: resultError } = await supabaseClient
+            .from('result')
+            .select('*')
+            .eq('student_id', currentStudent.student_id);
+
+        if (resultError) throw resultError;
+
+        // Fetch enrollments to check which exams student has taken
+        const { data: enrollments, error: enrollError } = await supabaseClient
+            .from('enrollment')
+            .select('*')
+            .eq('student_id', currentStudent.student_id);
+
+        // Build analytics
+        const analytics = {
+            stats: {
+                total_exams: results ? results.length : 0,
+                avg_percentage: (results && results.length > 0)
+                    ? results.reduce((a, b) => a + Number(b.percentage || 0), 0) / results.length
+                    : 0
+            },
+            rank: null,
+            examScores: results ? results.map(r => {
+                // Find matching exam title
+                const exam = exams ? exams.find(e => e.exam_id === r.exam_id) : null;
+                return {
+                    title: exam ? exam.title : 'Exam',
+                    percentage: Number(r.percentage || 0)
+                };
+            }) : []
+        };
+
+        renderStats(exams || [], results || [], analytics);
+        renderExams(exams || [], enrollments || []);
+        renderRecentResults(results || [], exams || []);
+        renderPerformanceChart(analytics.examScores);
+
     } catch (err) {
-        showToast('Failed to load dashboard data', 'error');
         console.error(err);
+        showToast('Failed to load dashboard data', 'error');
     }
 }
 
 function renderStats(exams, results, analytics) {
     const statsContainer = document.getElementById('statsGrid');
     const stats = analytics.stats;
-    const activeExams = exams.filter(e => e.status === 'active' && e.attempts === 0).length;
+    const activeExams = exams.length;
 
     statsContainer.innerHTML = `
         <div class="stat-card fade-in-up">
@@ -81,10 +115,10 @@ function renderStats(exams, results, analytics) {
     `;
 }
 
-function renderExams(exams) {
+function renderExams(exams, enrollments) {
     const container = document.getElementById('examGrid');
-    
-    if (exams.length === 0) {
+
+    if (!exams || exams.length === 0) {
         container.innerHTML = `
             <div class="empty-state">
                 <div class="empty-icon">📚</div>
@@ -95,39 +129,40 @@ function renderExams(exams) {
         return;
     }
 
+    // Check which exams the student is enrolled in
+    const enrolledExamIds = enrollments ? enrollments.map(e => e.exam_id) : [];
+
     container.innerHTML = exams.map(exam => {
-        const statusClass = exam.status === 'active' ? 'badge-active' : 
-                           exam.status === 'upcoming' ? 'badge-upcoming' : 'badge-inactive';
-        const attempted = exam.attempts > 0;
-        
+        const isEnrolled = enrolledExamIds.includes(exam.exam_id);
         return `
-            <div class="exam-card fade-in-up" onclick="${attempted ? `viewResult(${exam.exam_id})` : `startExam(${exam.exam_id}, '${exam.status}')`}">
+            <div class="exam-card fade-in-up" onclick="startExam(${exam.exam_id})">
                 <div class="exam-card-header">
                     <h3>${exam.title}</h3>
-                    <span class="badge ${attempted ? 'badge-completed' : statusClass}">
-                        ${attempted ? 'Completed' : exam.status}
+                    <span class="badge ${isEnrolled ? 'badge-completed' : 'badge-active'}">
+                        ${isEnrolled ? 'Enrolled' : 'Available'}
                     </span>
                 </div>
                 <p>${exam.description || 'No description available.'}</p>
                 <div class="exam-meta">
-                    <span class="exam-meta-item"><span class="icon">⏱</span> ${exam.duration} min</span>
-                    <span class="exam-meta-item"><span class="icon">📋</span> ${exam.total_marks} marks</span>
-                    ${attempted ? '<span class="exam-meta-item text-success"><span class="icon">✓</span> Attempted</span>' : ''}
+                    <span class="exam-meta-item">⏱ ${exam.duration} min</span>
+                    <span class="exam-meta-item">📋 ${exam.total_marks} marks</span>
                 </div>
             </div>
         `;
     }).join('');
 }
 
-function renderRecentResults(results) {
+function renderRecentResults(results, exams) {
     const container = document.getElementById('recentResults');
-    
-    if (results.length === 0) {
-        container.innerHTML = '<p class="text-muted" style="padding: 20px;">No results yet. Take an exam to see your results here.</p>';
+
+    if (!results || results.length === 0) {
+        container.innerHTML = '<p class="text-muted" style="padding: 20px;">No results yet. Take an exam to see your results!</p>';
         return;
     }
 
-    const recent = results.slice(0, 5);
+    // Only show latest 5
+    const recentResults = results.slice(-5).reverse();
+
     container.innerHTML = `
         <div class="table-container">
             <table class="data-table">
@@ -136,22 +171,18 @@ function renderRecentResults(results) {
                         <th>Exam</th>
                         <th>Score</th>
                         <th>Percentage</th>
-                        <th>Date</th>
-                        <th>Grade</th>
                     </tr>
                 </thead>
                 <tbody>
-                    ${recent.map(r => {
-                        const grade = getGrade(r.percentage);
+                    ${recentResults.map(r => {
+                        const exam = exams.find(e => e.exam_id === r.exam_id);
+                        const pct = Number(r.percentage || 0);
+                        const grade = getGrade(pct);
                         return `
-                            <tr style="cursor:pointer" onclick="window.location.href='/result?id=${r.result_id}'">
-                                <td><strong>${r.exam_title}</strong></td>
-                                <td>${r.score} / ${r.total_marks}</td>
-                                <td>
-                                    <span style="color: ${grade.color}; font-weight: 600;">${r.percentage}%</span>
-                                </td>
-                                <td class="text-muted">${formatDate(r.submitted_at)}</td>
-                                <td><span style="color: ${grade.color}; font-weight: 700;">${grade.grade}</span></td>
+                            <tr>
+                                <td>${exam ? exam.title : 'Exam'}</td>
+                                <td>${r.score}/${r.total_marks || (exam ? exam.total_marks : '?')}</td>
+                                <td><span style="color: ${grade.color}; font-weight: 600;">${pct}%</span></td>
                             </tr>
                         `;
                     }).join('')}
@@ -162,28 +193,19 @@ function renderRecentResults(results) {
 }
 
 function renderPerformanceChart(examScores) {
-    if (examScores.length === 0) {
-        document.getElementById('performanceChart').innerHTML = 
-            '<p class="text-muted" style="padding: 20px;">Take exams to see your performance chart.</p>';
+    if (!examScores || examScores.length === 0) {
+        document.getElementById('performanceChart').innerHTML =
+            '<p class="text-muted" style="padding: 20px;">No performance data yet.</p>';
         return;
     }
+
     renderBarChart('performanceChart', examScores, 'title', 'percentage', 100);
 }
 
-function startExam(examId, status) {
-    if (status !== 'active') {
-        showToast('This exam is not currently active.', 'warning');
-        return;
-    }
-    window.location.href = `/exam?id=${examId}`;
+function startExam(examId) {
+    window.location.href = `exam.html?id=${examId}`;
 }
 
-function viewResult(examId) {
-    // Find the result for this exam
-    api('/api/results').then(data => {
-        const result = data.results.find(r => r.exam_id === examId);
-        if (result) {
-            window.location.href = `/result?id=${result.result_id}`;
-        }
-    });
+function viewResult(resultId) {
+    window.location.href = `result.html?id=${resultId}`;
 }

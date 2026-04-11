@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Take your exam — Online Examination Management System">
     <title>Exam — ExamPortal</title>
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="./css/style.css">
     <style>
         /* Exam-specific: prevent body scroll bounce */
         html, body { overflow: hidden; height: 100%; }
@@ -135,13 +135,15 @@
         </div>
     </div>
 
-    <script src="/js/utils.js"></script>
-    <script src="/js/exam.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./js/supabase.js"></script>
+    <script src="./js/utils.js"></script>
+    <script src="./js/exam.js"></script>
     <script>
         // Confirm exit during exam
         function confirmExit() {
             if (confirm('Are you sure you want to leave? Your progress may be lost.')) {
-                window.location.href = '/dashboard';
+                window.location.href = 'dashboard.html';
             }
         }
 

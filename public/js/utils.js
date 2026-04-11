@@ -1,24 +1,6 @@
 // ============================================================
-// Shared Utilities — API calls, toasts, helpers
+// Shared Utilities — Supabase-based (NO Express API calls)
 // ============================================================
-
-// ----- API Helper -----
-async function api(url, options = {}) {
-    try {
-        const res = await fetch(url, {
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'same-origin',
-            ...options
-        });
-        const data = await res.json();
-        if (!res.ok) {
-            throw new Error(data.error || 'Something went wrong');
-        }
-        return data;
-    } catch (err) {
-        throw err;
-    }
-}
 
 // ----- Toast Notification System -----
 function initToasts() {
@@ -57,42 +39,59 @@ function showToast(message, type = 'info', duration = 4000) {
     }, duration);
 }
 
-// ----- Auth Guard -----
-async function checkAuth(requiredRole = 'student') {
-    try {
-        const data = await api('/api/auth/me');
-        if (data.role !== requiredRole) {
-            throw new Error('Wrong role');
+// ----- Auth Guard (localStorage-based) -----
+function checkAuth(requiredRole = 'student') {
+    if (requiredRole === 'student') {
+        const studentRaw = localStorage.getItem('student');
+        if (!studentRaw) {
+            window.location.href = 'index.html';
+            return null;
         }
-        return data.user;
-    } catch (err) {
-        if (requiredRole === 'admin') {
-            window.location.href = '/admin';
-        } else {
-            window.location.href = '/';
+        try {
+            return JSON.parse(studentRaw);
+        } catch {
+            localStorage.removeItem('student');
+            window.location.href = 'index.html';
+            return null;
         }
-        return null;
+    } else if (requiredRole === 'admin') {
+        const adminRaw = localStorage.getItem('admin');
+        if (!adminRaw) {
+            window.location.href = '../index.html';
+            return null;
+        }
+        try {
+            return JSON.parse(adminRaw);
+        } catch {
+            localStorage.removeItem('admin');
+            window.location.href = '../index.html';
+            return null;
+        }
     }
+    return null;
 }
 
 // ----- Logout -----
-async function logout() {
-    try {
-        await api('/api/auth/logout', { method: 'POST' });
-    } catch (e) {}
-    window.location.href = '/';
+function logout() {
+    localStorage.removeItem('student');
+    localStorage.removeItem('admin');
+    showToast('Logged out successfully', 'info');
+    setTimeout(() => {
+        window.location.href = 'index.html';
+    }, 500);
 }
 
-async function adminLogout() {
-    try {
-        await api('/api/auth/logout', { method: 'POST' });
-    } catch (e) {}
-    window.location.href = '/admin';
+function adminLogout() {
+    localStorage.removeItem('admin');
+    showToast('Logged out successfully', 'info');
+    setTimeout(() => {
+        window.location.href = '../index.html';
+    }, 500);
 }
 
 // ----- Sidebar Toggle (Mobile) -----
 function initSidebar() {
-    const toggle = document.querySelector('.menu-toggle');
+    const toggle  = document.querySelector('.menu-toggle');
     const sidebar = document.querySelector('.sidebar');
     const overlay = document.querySelector('.sidebar-overlay');
 
@@ -144,6 +143,7 @@ function getGrade(percentage) {
 
 // ----- Get Initials -----
 function getInitials(name) {
+    if (!name) return '??';
     return name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
 }
 

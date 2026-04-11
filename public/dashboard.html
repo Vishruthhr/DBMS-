@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Student Dashboard — View your exams, results, and performance analytics">
     <title>Dashboard — ExamPortal</title>
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
     <!-- Mobile menu toggle -->
@@ -28,10 +28,10 @@
             <nav class="sidebar-nav">
                 <div class="nav-section">
                     <div class="nav-section-title">Main Menu</div>
-                    <a href="/dashboard" class="nav-item active">
+                    <a href="dashboard.html" class="nav-item active">
                         <span class="nav-icon">📊</span> Dashboard
                     </a>
-                    <a href="/result" class="nav-item">
+                    <a href="result.html" class="nav-item">
                         <span class="nav-icon">📋</span> My Results
                     </a>
                 </div>
@@ -82,7 +82,7 @@
                 <div class="card">
                     <div class="card-header">
                         <h2 class="card-title">📋 Recent Results</h2>
-                        <a href="/result" class="btn btn-sm btn-secondary">View All</a>
+                        <a href="result.html" class="btn btn-sm btn-secondary">View All</a>
                     </div>
                     <div id="recentResults">
                         <div class="loading"><div class="spinner"></div></div>
@@ -101,7 +101,9 @@
         </main>
     </div>
 
-    <script src="/js/utils.js"></script>
-    <script src="/js/dashboard.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./js/supabase.js"></script>
+    <script src="./js/utils.js"></script>
+    <script src="./js/dashboard.js"></script>
 </body>
 </html>
